@@ -212,7 +212,7 @@ Five topics, **in this order everywhere** (rows, chips, Start here, See all, Nex
 - **Fintech plum** (#7535b6 / #b779d8; cloth #683296 / #7c45ae). Money with a modern edge.
 - **Macro green** (#3b7436 / #8fd08a; cloth #3a6e35 / #3d7637). Economies, growth, the big picture.
 - **Frontier launch amber** (#83580b / #e3b45a; cloth #7d5309 / #8a5c0e). Rockets, satellites, robots, brain chips, new power. Spine label "FRONTIER".
-- **Money Talk ledger teal** (#165a5e / #7ec9c4; cloth #145256 / #1d6c71). How a company keeps, or loses, its money, and what a price tag really means. Spine label "MONEY TALK".
+- **Money Talk ledger teal** (#165a5e / #7ec9c4; cloth #145256 / #1d6c71). How a company keeps, or loses, its money, and what a price tag really means. Spine and chip label "MONEY"; the shelf name is Money Talk.
 - **Paper and ink:** paper #f3efe7, card #fbf9f4 and ink #1d1f1d in light; paper #1c1916, card #27221c and ink #f3ead9 in dark. Never pure black on pure white.
 - **Pink is only for the New badge:** "New" marks only the latest batch (books added within 2 days of the newest addition, at most 10 days old, **max 6**), and disappears once you've opened the book. #bf4579 with white text in light (4.84:1), #f08bb5 with #1c1916 text in dark (7.55:1). The #e0679a `--new` tint is used only for its glow ring.
 

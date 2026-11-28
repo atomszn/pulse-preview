@@ -7,7 +7,7 @@ TOPICS = [
     {"name": "AI", "short": "AI", "desc": "How AI works, how to use it well, and where it goes wrong."},
     {"name": "Fintech", "short": "Fintech", "desc": "How money moves now: payments, rails and digital dollars."},
     {"name": "Macro", "short": "Macro", "desc": "Prices, rates, debt and the big economic picture."},
-    {"name": "Money Talk", "short": "Money Talk", "desc": "How a company keeps, or loses, its money — and what a price tag really means."},
+    {"name": "Money Talk", "short": "Money", "desc": "How a company keeps, or loses, its money — and what a price tag really means."},
 ]
 NAMES = tuple(t["name"] for t in TOPICS)
 

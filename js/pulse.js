@@ -292,7 +292,7 @@
     opt = opt || {};
     var c = el("span", "cv cloth " + tcls(b.topic) + (opt.small ? " cv-sm" : ""));
     c.setAttribute("aria-hidden", "true");
-    var top = el("span", "cv-top"), row = el("span", "cv-tkrow"), tk = el("span", "cv-topic", TOP[b.topic].short); if (opt.step) tk.insertBefore(el("span", "cv-step", String(opt.step)), tk.firstChild); row.appendChild(tk); if (b.vol) row.appendChild(el("span", "cv-vol", "Vol. " + b.vol)); top.appendChild(row); top.appendChild(el("span", "cv-title", b.title)); c.appendChild(top);
+    var top = el("span", "cv-top"), tk = el("span", "cv-topic", TOP[b.topic].short); if (opt.step) tk.insertBefore(el("span", "cv-step", String(opt.step)), tk.firstChild); top.appendChild(tk); top.appendChild(el("span", "cv-title", b.title)); if (b.vol) top.appendChild(el("span", "cv-vol", "Vol. " + b.vol)); c.appendChild(top);
     var art = el("span", "cv-art"); var im = el("img"); im.src = b.thumb; im.alt = ""; im.width = b.tw; im.height = b.th; im.loading = opt.eager ? "eager" : "lazy"; if (opt.eager) im.setAttribute("fetchpriority", "high"); im.decoding = "async"; art.appendChild(im);
     art.appendChild(el("span", "cv-min", mins(b))); c.appendChild(art);
     if (!opt.small) c.appendChild(el("span", "cv-tag", tagline(b)));
