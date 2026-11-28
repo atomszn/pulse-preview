@@ -292,7 +292,7 @@
     opt = opt || {};
     var c = el("span", "cv cloth " + tcls(b.topic) + (opt.small ? " cv-sm" : ""));
     c.setAttribute("aria-hidden", "true");
-    var top = el("span", "cv-top"), tk = el("span", "cv-topic", TOP[b.topic].short); if (opt.step) tk.insertBefore(el("span", "cv-step", String(opt.step)), tk.firstChild); top.appendChild(tk); top.appendChild(el("span", "cv-title", b.title)); c.appendChild(top);
+    var top = el("span", "cv-top"), row = el("span", "cv-tkrow"), tk = el("span", "cv-topic", TOP[b.topic].short); if (opt.step) tk.insertBefore(el("span", "cv-step", String(opt.step)), tk.firstChild); row.appendChild(tk); if (b.vol) row.appendChild(el("span", "cv-vol", "Vol. " + b.vol)); top.appendChild(row); top.appendChild(el("span", "cv-title", b.title)); c.appendChild(top);
     var art = el("span", "cv-art"); var im = el("img"); im.src = b.thumb; im.alt = ""; im.width = b.tw; im.height = b.th; im.loading = opt.eager ? "eager" : "lazy"; if (opt.eager) im.setAttribute("fetchpriority", "high"); im.decoding = "async"; art.appendChild(im);
     art.appendChild(el("span", "cv-min", mins(b))); c.appendChild(art);
     if (!opt.small) c.appendChild(el("span", "cv-tag", tagline(b)));
@@ -326,7 +326,7 @@
     var body = el("span", "sp-body cloth");
     body.appendChild(el("span", "sp-topic", TOP[b.topic].short));
     body.appendChild(el("span", "sp-title", b.title));
-    body.appendChild(el("span", "sp-vol", mins(b)));
+    body.appendChild(el("span", "sp-vol", b.vol ? ("Vol. " + b.vol) : mins(b)));
     body.appendChild(ticks(b, "sp-prog"));
     if (savedFor(b).length) { var mk = el("span", "sp-mark"); mk.setAttribute("aria-hidden", "true"); body.appendChild(mk); }
     if (isDone(b)) body.appendChild(el("span", "sp-ck", "\u2713"));
@@ -382,7 +382,8 @@
     AI: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9.5 9.5h5v5h-5zM9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
     Fintech: '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 14.5h4"/>',
     Macro: '<path d="M3 20h18"/><path d="M4 16l5-5 4 3 7-8"/><path d="M15 6h5v5"/>',
-    "Frontier Tech": '<path d="M14.5 4.5c3-1 5-1 5-1s0 2-1 5l-6.5 6.5-4-4z"/><path d="M8 11l-3 .5-2 2.5 4 .5M13 16l-.5 3-2.5 2-.5-4M15.5 8.5h.01"/><path d="M5 19c.5-1.5 1.5-2.5 3-3" stroke-dasharray="1.5 2"/>'
+    "Frontier Tech": '<path d="M14.5 4.5c3-1 5-1 5-1s0 2-1 5l-6.5 6.5-4-4z"/><path d="M8 11l-3 .5-2 2.5 4 .5M13 16l-.5 3-2.5 2-.5-4M15.5 8.5h.01"/><path d="M5 19c.5-1.5 1.5-2.5 3-3" stroke-dasharray="1.5 2"/>',
+    "Money Talk": '<rect x="6" y="3" width="12" height="18" rx="1"/><path d="M6 6h12M9 10h6M9 13h6M9 16h4"/>'
   };
   function ico(k, cls) { return '<svg class="' + (cls || "ci") + '" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + (ICO[k] || ICO.All) + '</svg>'; }
   /* page dots: each has a 44x44 hit area (::after) that overlaps its neighbours on long books, so a tap goes to the dot nearest the finger */
@@ -772,7 +773,7 @@
   function find(id) { return lib.books.filter(function (b) { return b.id === id; })[0]; }
   /* a source with no title shows a clean site name ("sec.gov"), never the raw URL */
   function srcHost(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return "Source"; } }
-  /* shelves after this one in shelf order (Frontier Tech, AI, Fintech, Macro), wrapping round */
+  /* shelves after this one in shelf order (Frontier Tech, AI, Fintech, Macro, Money Talk), wrapping round */
   function shelvesAfter(topic) { var N = TOPICS.map(function (t) { return t.name; }), i = N.indexOf(topic); return i < 0 ? N : N.slice(i + 1).concat(N.slice(0, i)); }
   /* "Up next": the next unread book on the same shelf (in the shelf's order), else the first unread one on the NEXT shelf in order, and so on */
   function nextBook(b) {
