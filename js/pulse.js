@@ -864,6 +864,14 @@
   }
   /* "Scroll for more" lives in the footer next to the counter, so it never covers a page's source line or takeaway */
   function syncMore(d) { var m = $("rd-more"); if (m && d && d.isConnected) m.hidden = !d.classList.contains("g-more"); }
+  /* Re-check after the takeaway box is resized, otherwise a stale pill can linger once the card already fits. */
+  function refreshMore() {
+    var d = document.querySelector("#page .pg"); if (!d) return;
+    var sc = d.classList.contains("pg-end") ? d : (d.querySelector(".g-scroll, .pg-zoom") || d);
+    var pad = d.classList.contains("pg-gist") ? 3 : 12;
+    d.classList.toggle("g-more", sc.scrollHeight - sc.scrollTop - sc.clientHeight > pad);
+    syncMore(d);
+  }
   function pageNode(b, i) {
     var P = pages(b);
     if (i >= P.length) return endNode(b);
@@ -889,22 +897,52 @@
       var img = el("img"); img.src = p.file; img.alt = "Sketch page from " + b.title + ": " + p.title + ". " + tagline(b) + "."; img.width = p.w; img.height = p.h; img.decoding = "async"; if (Math.abs(i - idx) > 1) img.loading = "lazy";
       btn.appendChild(img); btn.onclick = function () { if (Date.now() - askBlurAt < 800) { if ($("askp-in").value.trim() && !$("askp-out").textContent) askPage($("askp-in").value); return; } zoom(p, b); }; d.appendChild(btn); // a tap meant for Ask can land here after the keyboard drops
       /* taller than the screen: the sketch fits the card's width and scrolls inside it; a small "Scroll" pill says so */
-      var more = function () { d.classList.toggle("g-more", btn.scrollHeight - btn.scrollTop - btn.clientHeight > 6); syncMore(d); };
+      var more = function () { d.classList.toggle("g-more", btn.scrollHeight - btn.scrollTop - btn.clientHeight > 12); syncMore(d); };
       btn.addEventListener("scroll", more, { passive: true }); img.addEventListener("load", more); requestAnimationFrame(more); setTimeout(more, 500);
       var nx = P[i + 1]; if (nx) { var pre = new Image(); pre.src = nx.file; }
     }
     var pn = el("span", "pg-num", p.gist ? "Summary" : "page " + i + " of " + b.pages.length); pn.setAttribute("aria-hidden", "true"); d.appendChild(pn); // kept in the page for scripts; shown in the footer (#rd-count) so it never covers the art // drawn pages count on their own, so the number matches the art (gist = "Summary", end card has none)
     return d;
   }
-  /* reserve the tallest caption once per book + screen size, so the card never moves between pages (re-measured once web fonts land) */
+  /* How tall the takeaway can be without shrinking a 1600×2400 card off the screen.
+     Uses the reader chrome (not the book box) so it is correct even on the first layout frame.
+     If the viewport is already too short (or the art is taller than 2:3), leave the box alone — the card scrolls, as designed. */
+  function takeCap(mh) {
+    var book = $("book"), stage = $("rd-stage"), take = $("rd-take");
+    var reader = document.querySelector(".reader"), head = document.querySelector(".rd-top"), foot = document.querySelector(".rd-foot");
+    if (!book || !stage || !take || !reader || !head || !foot) return mh;
+    var ar = parseFloat(book.dataset.ar || "0.6667") || 0.6667;
+    var bookW = book.offsetWidth; /* layout width; getBoundingClientRect shrinks during the open animation */
+    if (bookW < 8) bookW = Math.max(0, stage.clientWidth - 16);
+    if (bookW < 8) return mh;
+    var nat = bookW / ar;
+    var stagePad = (parseFloat(getComputedStyle(stage).paddingTop) || 0) + (parseFloat(getComputedStyle(stage).paddingBottom) || 0);
+    var footChrome = foot.offsetHeight - take.offsetHeight;
+    var raw = reader.clientHeight - head.offsetHeight - footChrome - stagePad - nat;
+    return raw >= 72 ? raw : mh;
+  }
+  /* reserve the tallest caption once per book + screen size, so the card never moves between pages (re-measured once web fonts land).
+     Long takeaways are capped to that budget so a standard 2:3 card still fits; leftover lines scroll inside the box. */
   function reserveTake(b, tk) {
     var tb = $("rd-take"), t = $("rd-take-t"), was = [tb.hidden, tb.className, t.textContent], mh = 0;
-    tb.style.minHeight = ""; tb.hidden = false; tb.classList.remove("rd-take-ghost");
+    tb.style.minHeight = ""; tb.style.maxHeight = ""; tb.style.height = ""; tb.removeAttribute("data-clip");
+    tb.hidden = false; tb.classList.remove("rd-take-ghost");
     b.pages.forEach(function (q) { if (q.takeaway) { t.textContent = q.takeaway; mh = Math.max(mh, tb.offsetHeight); } });
-    tb.style.minHeight = mh + "px"; tb.hidden = was[0]; tb.className = was[1]; t.textContent = was[2];
+    var used = Math.max(0, Math.floor(Math.min(mh, takeCap(mh))));
+    tb.style.minHeight = used + "px";
+    tb.style.height = used + "px";
+    tb.style.maxHeight = used < mh ? used + "px" : "";
+    if (used < mh) tb.setAttribute("data-clip", "");
+    tb.hidden = was[0]; tb.className = was[1]; t.textContent = was[2];
     var fontsDone = !document.fonts || document.fonts.status === "loaded";
-    tb.dataset.book = fontsDone ? b.id + "@" + innerWidth + "x" + innerHeight : "";
+    var laidOut = $("book") && $("book").offsetWidth > 8;
+    tb.dataset.book = fontsDone && laidOut ? b.id + "@" + innerWidth + "x" + innerHeight : "";
     if (!fontsDone) document.fonts.ready.then(function () { if (cur === b) reserveTake(b); });
+    else if (!laidOut || !reserveTake._done) {
+      reserveTake._done = true;
+      requestAnimationFrame(function () { if (cur === b) reserveTake(b); });
+    }
+    requestAnimationFrame(refreshMore); setTimeout(refreshMore, 500); setTimeout(refreshMore, 1200);
   }
   function paint() {
     var P = pages(cur), end = idx >= P.length, host = $("page");
@@ -932,8 +970,8 @@
     if (!end) ls(LS.last, { id: cur.id, p: idx + 1 });
     var pg = !end && idx > 0 ? cur.pages[idx - 1] : null, tk = pg && pg.takeaway;
     var tb = $("rd-take"), anyTk = cur.pages.some(function (q) { return q.takeaway; });
-    if (anyTk && tb.dataset.book !== cur.id + "@" + innerWidth + "x" + innerHeight) reserveTake(cur, tk);
-    if (!anyTk) { tb.style.minHeight = ""; tb.dataset.book = ""; }
+    if (anyTk && tb.dataset.book !== cur.id + "@" + innerWidth + "x" + innerHeight) { reserveTake._done = false; reserveTake(cur, tk); }
+    if (!anyTk) { tb.style.minHeight = ""; tb.style.maxHeight = ""; tb.style.height = ""; tb.removeAttribute("data-clip"); tb.dataset.book = ""; }
     tb.hidden = !tk && !anyTk; tb.classList.toggle("rd-take-ghost", !tk && anyTk); tb.setAttribute("aria-hidden", String(!tk));
     $("rd-take-t").textContent = tk || "";
     askReset();

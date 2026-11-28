@@ -695,6 +695,10 @@ body.reading .totop{display:none}
 .end-more,.pg:not(.pg-gist):not(.pg-end)::after{display:none!important}
 .rd-count{font:600 .8rem var(--body);color:var(--ink-soft);letter-spacing:.02em}
 .rd-take{box-sizing:border-box}
+.rd-take[data-clip]{align-items:stretch}
+.rd-take[data-clip] p{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.rd-take[data-clip] p::before{display:none} /* drop the label when the box is capped, so the body uses the space */
+.rd-take[data-clip] #rd-take-copy{align-self:center}
 .rd-take.rd-take-ghost{visibility:hidden}
 .rd-pagerow.rd-pagerow-ghost{visibility:hidden;min-height:16px}
 
