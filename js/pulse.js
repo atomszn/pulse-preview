@@ -1247,6 +1247,38 @@
     var show = !cur && !document.body.classList.contains("reading") && $("saved").hidden && (window.pageYOffset || 0) > innerHeight * 1.5;
     if (show !== !b.hidden) { if (show) { b.hidden = false; requestAnimationFrame(function () { b.classList.add("on"); }); } else { b.classList.remove("on"); b.hidden = true; } }
   }
+  var lastSurpriseId = null;
+  /* Unopened first (pulse_opens, already written when any book is opened).
+     Once every book has been opened, pick any book except the one just shown. */
+  function pickSurprise(avoidId) {
+    var books = (lib && lib.books) || [];
+    var pool = books.filter(function (b) { return !opens[b.id]; });
+    if (!pool.length) {
+      pool = books.filter(function (b) { return b.id !== avoidId; });
+      if (!pool.length) pool = books.slice();
+    }
+    if (!pool.length) return null;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function surpriseMe() {
+    var btn = $("surprise-btn");
+    var b = pickSurprise(lastSurpriseId);
+    if (!b) { toast("The library didn’t load. Refresh to try again."); return; }
+    lastSurpriseId = b.id;
+    if (btn && !reduce()) {
+      btn.classList.remove("is-shuffling");
+      void btn.offsetWidth;
+      btn.classList.add("is-shuffling");
+      setTimeout(function () { btn.classList.remove("is-shuffling"); }, 400);
+    }
+    if (query) clearQuery();
+    closeSearch();
+    rustle();
+    haptic();
+    loadFull().catch(function () {});
+    history.pushState({ pulseShelf: true }, "", "#book/" + b.id + "/1");
+    route();
+  }
   function wire() {
     addEventListener("scroll", function () { if (!topTick) { topTick = true; requestAnimationFrame(function () { topTick = false; onScrollTop(); }); } }, { passive: true });
     addEventListener("resize", onScrollTop);
@@ -1290,6 +1322,7 @@
     };
     $("zoom-x").onclick = unzoom;
     $("zoom").onclick = function (e) { if (e.target.id === "zoom-img") $("zoom").classList.toggle("big"); else if (e.target.id === "zoom") unzoom(); };
+    $("surprise-btn").onclick = surpriseMe;
     $("saved-btn").onclick = openSaved;
     $("saved-x").onclick = function () { closeSaved(); };
     $("saved").onclick = function (e) { if (e.target.id === "saved") closeSaved(); };
