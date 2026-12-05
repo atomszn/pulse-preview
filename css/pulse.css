@@ -950,8 +950,8 @@ body.searching .lib-title{position:absolute;width:1px;height:1px;overflow:hidden
 /* ---- small screens ---- */
 @media (max-width:640px){
   .lib-ask .ask-kbd{display:none}
-  .saved-btn .saved-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .saved-btn{padding:0;width:44px;border-radius:50%;position:relative}
+  .saved-btn .saved-lbl,.surprise-btn .surprise-lbl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .saved-btn,.surprise-btn{padding:0;width:44px;border-radius:50%;position:relative}
   .saved-count{position:absolute;top:-4px;right:-4px}
   .topictabs .chip .ci{display:none}
   .topictabs .chip{padding:0 11px;font-size:.88rem}
@@ -964,7 +964,7 @@ body.searching .lib-title{position:absolute;width:1px;height:1px;overflow:hidden
 @media (max-width:370px){.topictabs .chip{padding:0 9px}.topictabs{gap:4px}}
 @media (prefers-reduced-motion:reduce){.row::before,.row::after,.sw-k,.sw-k i{transition:none}}
 .touch .row-btn{display:none!important} /* phones and tablets: swipe; the peek and the edge fade say there is more */
-.lib-controls .saved-btn{order:2}.lib-controls .lib-ask{order:1;flex-basis:auto}
+.lib-controls .lib-ask{order:1;flex-basis:auto}.lib-controls .surprise-btn{order:2}.lib-controls .saved-btn{order:3}
 .topictabs .chip{min-width:44px;justify-content:center}
 /* QA round 1 fixes */
 .lib-controls{flex-wrap:nowrap}
@@ -1110,3 +1110,19 @@ body.searching .lib-title{position:absolute;width:1px;height:1px;overflow:hidden
 .pulse-static-catalog > ul > li { margin: 0 0 16px; }
 .pulse-static-catalog cite { font-style: normal; font-weight: 650; }
 .pulse-static-gist { margin: 6px 0 0; color: var(--ink-soft); }
+
+/* Surprise me: a quiet neighbour of search, same chrome as Saved */
+.surprise-btn{display:inline-flex;align-items:center;gap:6px;flex:none;min-width:44px;height:44px;justify-content:center;padding:0 12px;border-radius:999px;border:1px solid var(--line,#d9cdb6);background:var(--card);color:var(--ink);font:600 .9rem var(--body);cursor:pointer}
+.surprise-btn:hover{border-color:var(--ink-soft)}
+.surprise-btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.surprise-btn .surprise-ico{flex:none;display:block}
+.surprise-btn.is-shuffling .surprise-ico{animation:surprise-shuffle .38s ease}
+@keyframes surprise-shuffle{
+  0%{transform:rotate(0deg)}
+  30%{transform:rotate(-16deg)}
+  62%{transform:rotate(12deg)}
+  100%{transform:rotate(0deg)}
+}
+@media (prefers-reduced-motion:reduce){
+  .surprise-btn.is-shuffling .surprise-ico{animation:none}
+}
